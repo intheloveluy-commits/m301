@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Unit 5: Smart Exercise</title>
+<style>
+:root{--bg:#f5f8ff;--card:#fff;--ink:#17223b;--muted:#667085;--brand:#3559e0;--brand2:#7c3aed;--accent:#ff8a3d;--good:#128a5b;--bad:#c83d4b;--line:#dfe6f3}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Thai",Tahoma,sans-serif;background:linear-gradient(135deg,#f7f9ff,#eef5ff);color:var(--ink)}
+.app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;padding:24px 18px;background:linear-gradient(180deg,#18274c,#263f7e);color:#fff;overflow:auto}.logo{font-size:28px;font-weight:800;line-height:1.1;margin-bottom:6px}.subtitle{opacity:.82;font-size:14px;margin-bottom:22px}.navbtn{width:100%;text-align:left;border:0;background:transparent;color:#eaf0ff;padding:12px 14px;border-radius:12px;margin:4px 0;cursor:pointer;font-size:15px}.navbtn:hover,.navbtn.active{background:rgba(255,255,255,.14);color:#fff}.main{padding:28px}.page{display:none;max-width:1180px;margin:0 auto}.page.active{display:block}.hero{background:linear-gradient(135deg,#3559e0,#7c3aed);color:#fff;border-radius:24px;padding:28px 30px;margin-bottom:22px;box-shadow:0 12px 30px rgba(53,89,224,.18)}.hero h1{margin:0 0 6px;font-size:34px}.hero p{margin:0;opacity:.9}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 22px rgba(31,45,85,.06);margin-bottom:18px}h2{margin-top:0}table{width:100%;border-collapse:collapse}th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f0f4ff;text-align:left}.badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef2ff;color:#4453b8;font-size:12px;font-weight:700}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.option{display:block;width:100%;padding:12px 14px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;text-align:left}.option:hover{border-color:#a9b8f8;background:#f8faff}.option.correct{border-color:#74c9a4;background:#effbf5}.option.wrong{border-color:#ef9aa4;background:#fff1f3}.btn{border:0;border-radius:12px;background:var(--brand);color:#fff;padding:11px 16px;font-weight:700;cursor:pointer}.btn.secondary{background:#eef2ff;color:#3445b4}.note{color:var(--muted);font-size:14px}.word{color:#1d4ed8;font-weight:800;cursor:pointer;border-bottom:2px dotted #91a8ff}.pop{position:absolute;z-index:30;background:#111827;color:#fff;padding:8px 10px;border-radius:10px;font-size:14px;max-width:260px;box-shadow:0 8px 20px rgba(0,0,0,.18)}.sentence{padding:12px 0;border-bottom:1px dashed var(--line)}.thai{color:#48556f;margin-top:5px}.reveal{display:none;margin-top:10px;padding:12px 14px;background:#f6f8ff;border:1px dashed #b5c0e7;border-radius:12px}.reveal.show{display:block}.qa{padding:14px 0;border-bottom:1px solid var(--line)}.qa:last-child{border-bottom:0}.idiom{border-left:5px solid var(--accent);padding:14px 16px;background:#fffaf5;border-radius:12px;margin:12px 0}.memory-board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.mem-card{aspect-ratio:1.45/1;border-radius:16px;background:linear-gradient(135deg,#3559e0,#7c3aed);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;cursor:pointer;font-weight:800;box-shadow:0 6px 14px rgba(53,89,224,.18);user-select:none}.mem-card.open,.mem-card.matched{background:#fff;color:var(--ink);border:2px solid #cfd7ee}.mem-card.matched{border-color:#71cda5;background:#effbf5}.pillrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.pill{padding:7px 10px;border-radius:999px;background:#edf2ff;color:#3345b8;font-weight:700;font-size:13px}.summary-grid{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:12px}.sumcell{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.sumhead{background:#eef2ff;font-weight:800}.footer{margin-top:28px;color:#7a8499;font-size:13px}@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.main{padding:16px}.grid2,.summary-grid{grid-template-columns:1fr}.memory-board{grid-template-columns:repeat(2,1fr)}}
+
+.vocab-emoji{font-size:22px;margin-right:8px}
+.quiz-stage{text-align:center;max-width:760px;margin:0 auto}
+.quiz-scorebar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.quiz-hint{font-size:64px;line-height:1;margin:10px 0 14px}
+.quiz-progress{font-weight:800;color:#4453b8;margin-bottom:8px}
+.quiz-meaning{font-size:22px;font-weight:800;margin-bottom:18px}
+.quiz-feedback{min-height:34px;font-weight:800;margin-top:12px}
+.quiz-next{margin-top:12px;display:none}
+.preview-item{cursor:pointer;padding:16px;border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#fff}
+.preview-item:hover{background:#f8faff;border-color:#b8c5f5}
+.preview-choices{font-size:14px;color:var(--muted);margin-top:6px}
+
+
+.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.mini-btn{
+  border:0;border-radius:10px;padding:9px 13px;font-weight:800;cursor:pointer;
+  background:#eef2ff;color:#3445b4
+}
+.mini-btn.answer-btn{background:#eaf8f1;color:#13704c}
+.mini-btn.translation-btn{background:#fff3e8;color:#a95012}
+.separate-reveal{
+  display:none;margin-top:10px;padding:12px 14px;border-radius:12px;
+  border:1px dashed #b7c3e7;background:#f8faff
+}
+.separate-reveal.answer-panel{background:#effaf5;border-color:#9bd5bb}
+.separate-reveal.translation-panel{background:#fff8f1;border-color:#f1c59e}
+.separate-reveal.show{display:block}
+.target-word{
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;
+  font-weight:800;color:#22396f
+}
+.preview-item{cursor:default}
+.rc-choices div{padding:3px 0}
+.idiom-example{margin-top:7px;color:#344054}
+
+</style>
+</head>
+<body>
+<div class="app"><aside class="sidebar"><div class="logo">Unit 5<br>Smart Exercise</div><div class="subtitle">การออกกำลังกายเพื่อสมองที่ดีขึ้น</div><div id="nav"></div></aside><main class="main">
+<section class="page active" id="p1"><div class="hero"><h1>Vocabulary – Unit 5: Smart Exercise</h1><p>คำศัพท์ • Part of Speech • คำอ่าน • คำแปล</p></div><div class="card" style="overflow:auto"><table id="vocabTable"></table></div></section>
+<section class="page" id="p2">
+  <div class="hero"><h1>ฝึกเลือกคำศัพท์</h1><p>แสดงทีละคำ • ใช้อิโมจิเป็นคำใบ้ • มีคะแนนสะสม</p></div>
+  <div class="card">
+    <div class="quiz-scorebar">
+      <span class="pill" id="quizScore">คะแนน: 0</span>
+      <span class="pill" id="quizCount">ข้อ: 1/10</span>
+    </div>
+    <div class="quiz-stage" id="quizBox"></div>
+  </div>
+  <button class="btn secondary" onclick="startVocabQuiz()">เริ่มชุดใหม่</button>
+</section>
+<section class="page" id="p3"><div class="hero"><h1>เกมพลิกป้ายจับคู่คำศัพท์</h1><p>จับคู่คำศัพท์ภาษาอังกฤษกับคำแปลภาษาไทย</p></div><div class="card"><div class="pillrow"><span class="pill" id="moves">Moves: 0</span><span class="pill" id="matches">Matches: 0/8</span></div><div class="memory-board" id="memoryBoard"></div><div style="margin-top:14px"><button class="btn" onclick="newMemoryGame()">เริ่มเกมใหม่</button></div></div></section>
+<section class="page" id="p4"><div class="hero"><h1>Vocabulary Preview</h1><p>คำเป้าหมายขีดเส้นใต้ • ปุ่มคำตอบและคำแปลแยกกัน • คลิกที่อื่นเพื่อซ่อน</p></div><div class="card"><div class="grid2"><div><p><b>a.</b> connect; link</p><p><b>b.</b> related to the body and exercise</p><p><b>c.</b> actually; in fact</p></div><div><p><b>d.</b> become wider or more accessible</p><p><b>e.</b> movement</p><p><b>f.</b> recent past; a time not long ago</p></div></div></div><div class="card" id="previewBox"></div></section>
+<section class="page" id="p5"><div class="hero"><h1>Unit 5: Smart Exercise</h1><p>บทอ่านภาษาอังกฤษ</p></div><div class="card" id="readingPlain"></div></section>
+<section class="page" id="p6"><div class="hero"><h1>บทอ่าน + ศัพท์ยาก</h1><p>คลิกคำศัพท์สีน้ำเงินเพื่อดูคำแปล • คลิกที่อื่นเพื่อซ่อน</p></div><div class="card" id="readingClickable"></div></section>
+<section class="page" id="p7"><div class="hero"><h1>บทอ่านพร้อมคำแปล</h1><p>แบ่งทีละประโยค English → Thai</p></div><div class="card" id="readingTranslated"></div></section>
+<section class="page" id="p8"><div class="hero"><h1>Reading Comprehension</h1><p>แต่ละข้อมีปุ่ม “แสดงคำแปล” และ “แสดงคำตอบ” แยกกัน • คลิกที่อื่นเพื่อซ่อน</p></div><div class="card" id="rcBox"></div></section>
+<section class="page" id="p9"><div class="hero"><h1>Idiomatic Expressions</h1><p>ปุ่มคำตอบและคำแปลแยกกันในแต่ละสำนวนและแต่ละข้อ • คลิกที่อื่นเพื่อซ่อน</p></div><div class="card" id="idiomBox"></div></section>
+<section class="page" id="p10"><div class="hero"><h1>Summary</h1><p>คลิกแต่ละข้อเพื่อดูคำตอบและคำแปล • คลิกที่อื่นเพื่อซ่อน</p></div><div class="card" id="summaryBox"></div></section>
+<div class="footer">Unit 5 learning website • Smart Exercise</div></main></div>
+<script>
+const pages=["Vocabulary – Unit 5: Smart Exercise","ฝึกเลือกคำศัพท์","เกมพลิกป้ายจับคู่คำศัพท์","Vocabulary Preview","บทอ่าน Unit 5: Smart Exercise","บทอ่านพร้อมศัพท์ยาก","บทอ่านพร้อมคำแปล","Reading Comprehension","Idiomatic Expressions","Summary"];
+const vocab=[
+["prepare","v.","พรี-แพร์","เตรียมตัว"],["hit the books","idiom","ฮิต เดอะ บุ๊กส์","ตั้งใจอ่านหนังสือ / อ่านหนังสืออย่างหนัก"],["researcher","n.","รี-เซิร์ช-เชอร์","นักวิจัย"],["apparent","adj.","อะ-แพ-เรินท์","ที่เห็นได้ชัด / ที่ปรากฏชัด"],["connection","n.","คะ-เน็ก-ชัน","ความเชื่อมโยง / ความสัมพันธ์"],["brain development","n. phr.","เบรน ดิ-เวล็อป-เมินท์","การพัฒนาของสมอง"],["blood vessel","n.","บลัด เวส-เซิล","หลอดเลือด"],["fully developed","adj. phr.","ฟูล-ลี ดิ-เวล็อปท์","ที่พัฒนาอย่างเต็มที่"],["claim","v.","เคลม","กล่าว / อ้าง"],["concentrate","v.","คอน-เซิน-เทรต","มีสมาธิ / จดจ่อ"],["literally","adv.","ลิท-เทอะ-รัล-ลี","ตามความหมายตรงตัว / อย่างแท้จริง"],["physical","adj.","ฟิซ-ซิ-เคิล","ทางร่างกาย"],["effect","n.","อิ-เฟ็กต์","ผล / ผลกระทบ"],["require","v.","รี-ไควร์","ต้องการ / จำเป็นต้องมี"],["movement","n.","มูฟ-เมินท์","การเคลื่อนไหว"],["physical activity","n. phr.","ฟิซ-ซิ-เคิล แอ็ก-ทิฟ-วิ-ที","กิจกรรมทางกาย"],["physically active","adj. phr.","ฟิซ-ซิ-เคิล-ลี แอ็ก-ทิฟ","ที่เคลื่อนไหวร่างกายเป็นประจำ"],["pediatrician","n.","พี-ดิ-อะ-ทริช-เชิน","กุมารแพทย์"],["importance","n.","อิม-พอร์-เทินซ์","ความสำคัญ"],["learning disability","n. phr.","เลิร์น-นิง ดิส-อะ-บิล-ละ-ที","ความบกพร่องทางการเรียนรู้"],["be traced back to","idiom","บี เทรซท์ แบ็ก ทู","มีต้นเหตุมาจาก / สืบย้อนกลับไปถึง"],["lack","n.","แลค","การขาด / การไม่มี"],["stimulate","v.","สทิม-มิว-เลต","กระตุ้น"],["sense","n.","เซนส์","ประสาทสัมผัส"],["establish","v.","อิ-สแทบ-ลิช","สร้าง / ก่อให้เกิด"],["associate","v.","อะ-โซ-ซี-เอท","เชื่อมโยง / ทำให้สัมพันธ์กัน"],["benefit","n./v.","เบน-นิ-ฟิต","ประโยชน์ / ได้รับประโยชน์"],["beef up","idiom","บีฟ อัพ","เสริมให้แข็งแรงขึ้น / ปรับปรุงให้ดีขึ้น"],["senior","n.","ซี-เนียร์","ผู้สูงอายุ"],["range","v.","เรนจ์","มีช่วงตั้งแต่…ถึง…"],["short-term memory","n. phr.","ชอร์ต-เทิร์ม เม็ม-เมอะ-รี","ความจำระยะสั้น"],["increase","n./v.","อิน-ครีส","การเพิ่มขึ้น / เพิ่มขึ้น"],["heart rate","n. phr.","ฮาร์ต เรต","อัตราการเต้นของหัวใจ"],["infant","n.","อิน-เฟินท์","ทารก"],["involve","v.","อิน-วอล์ฟ","เกี่ยวข้องกับ / ประกอบด้วย"],["complexity","n.","คัม-เพล็ก-ซะ-ที","ความซับซ้อน"],["motion","n.","โม-ชัน","การเคลื่อนไหว"],["tai-chi","n.","ไท-ชี","ไทชิ"],["memory path","n. phr.","เม็ม-เมอะ-รี พาธ","เส้นทางความจำในสมอง"],["flow","n.","โฟล","การไหล"]];
+const reading=["Are you preparing for a big test? If so, you may want to go play some basketball in between hitting the books.","Based on information they have collected over the years, researchers have seen an apparent connection between exercise and brain development.","Judy Cameron, a researcher at Oregon Health and Science University, studies brain development.","According to her research, it seems that exercise can make blood vessels, including those in the brain, stronger and more fully developed.","Cameron claims this allows people who exercise to concentrate better.",'She says, “While we already know that exercise is good for the heart, exercise can literally cause physical changes in the brain.”',"The effects of exercise on brain development can even be seen in babies.","Babies who do things that require a lot of movement and physical activity show greater brain development than babies who are less physically active.","With babies, even a little movement can show big results.","Margaret Barnes, a pediatrician, believes in the importance of exercise.","She thinks that many learning disabilities children have in elementary school or high school can be traced back to a lack of movement as babies.",'“Babies need movement that stimulates their five senses,” says Barnes.','“They need to establish a connection between motion and memory. In this way, as they get older, children will begin to associate physical activity with higher learning.”',"The benefits of exercise on the brain are not just for babies.","Older people can beef up their brains by working out as well.","Researchers at Cornell University studied a group of seniors ranging in age from seventy to seventy-nine.","Their study showed a short-term memory increase of up to forty percent after exercising just three hours a week.","The exercise does not have to be very difficult, but it does have to increase the heart rate.","Also, just like the motion for infants, exercise for older people should involve some complexity.","Learning some new skills or motions, such as with yoga or tai-chi, helps open up memory paths in the brain that may not have been used for a long time.","For most people, any type of physical activity that increases the heart rate is helpful.","The main goal is to increase the brain’s flow of blood.","Your brain can benefit from as little as two to three hours of exercise a week."];
+const thaiReading=["คุณกำลังเตรียมตัวสอบครั้งสำคัญอยู่หรือไม่? ถ้าใช่ คุณอาจลองไปเล่นบาสเกตบอลบ้างในช่วงพักระหว่างการอ่านหนังสืออย่างหนัก","จากข้อมูลที่นักวิจัยเก็บรวบรวมมาตลอดหลายปี พวกเขาพบความเชื่อมโยงที่เห็นได้ชัดระหว่างการออกกำลังกายกับการพัฒนาของสมอง","จูดี คาเมรอน นักวิจัยจากมหาวิทยาลัย Oregon Health and Science ศึกษาเกี่ยวกับการพัฒนาของสมอง","จากงานวิจัยของเธอ ดูเหมือนว่าการออกกำลังกายสามารถทำให้หลอดเลือด รวมถึงหลอดเลือดในสมอง แข็งแรงและพัฒนาได้อย่างสมบูรณ์มากขึ้น","คาเมรอนกล่าวว่า สิ่งนี้ช่วยให้ผู้ที่ออกกำลังกายมีสมาธิได้ดีขึ้น","เธอกล่าวว่า “แม้ว่าเราจะรู้อยู่แล้วว่าการออกกำลังกายดีต่อหัวใจ แต่การออกกำลังกายสามารถทำให้เกิดการเปลี่ยนแปลงทางกายภาพในสมองได้จริง ๆ”","ผลของการออกกำลังกายที่มีต่อการพัฒนาของสมองสามารถเห็นได้แม้กระทั่งในทารก","ทารกที่ทำกิจกรรมซึ่งต้องมีการเคลื่อนไหวและใช้ร่างกายมาก แสดงให้เห็นถึงการพัฒนาของสมองที่มากกว่าทารกที่เคลื่อนไหวร่างกายน้อยกว่า","สำหรับทารก แม้แต่การเคลื่อนไหวเพียงเล็กน้อยก็สามารถให้ผลลัพธ์ที่มากได้","มาร์กาเร็ต บาร์นส์ กุมารแพทย์ เชื่อในความสำคัญของการออกกำลังกาย","เธอคิดว่าความบกพร่องทางการเรียนรู้หลายอย่างที่เด็กพบในระดับประถมศึกษาหรือมัธยมศึกษา อาจมีต้นเหตุมาจากการขาดการเคลื่อนไหวในช่วงที่ยังเป็นทารก","บาร์นส์กล่าวว่า “ทารกต้องการการเคลื่อนไหวที่ช่วยกระตุ้นประสาทสัมผัสทั้งห้า”","“พวกเขาจำเป็นต้องสร้างความเชื่อมโยงระหว่างการเคลื่อนไหวกับความจำ ด้วยวิธีนี้ เมื่อเด็กโตขึ้น พวกเขาจะเริ่มเชื่อมโยงกิจกรรมทางกายเข้ากับการเรียนรู้ในระดับที่สูงขึ้น”","ประโยชน์ของการออกกำลังกายที่มีต่อสมองไม่ได้มีเฉพาะในทารกเท่านั้น","ผู้สูงอายุก็สามารถเสริมสร้างสมองให้แข็งแรงขึ้นได้ด้วยการออกกำลังกายเช่นกัน","นักวิจัยจากมหาวิทยาลัย Cornell ได้ศึกษากลุ่มผู้สูงอายุที่มีอายุตั้งแต่ 70–79 ปี","ผลการศึกษาพบว่า ความจำระยะสั้นเพิ่มขึ้นได้ถึง 40 เปอร์เซ็นต์ หลังจากออกกำลังกายเพียงสัปดาห์ละ 3 ชั่วโมง","การออกกำลังกายไม่จำเป็นต้องหนักมาก แต่ต้องทำให้อัตราการเต้นของหัวใจเพิ่มขึ้น","นอกจากนี้ เช่นเดียวกับการเคลื่อนไหวของทารก การออกกำลังกายสำหรับผู้สูงอายุควรมีความซับซ้อนอยู่บ้าง","การเรียนรู้ทักษะหรือการเคลื่อนไหวใหม่ ๆ เช่น โยคะหรือไทชิ ช่วยเปิดเส้นทางความจำในสมองที่อาจไม่ได้ถูกใช้งานมาเป็นเวลานาน","สำหรับคนส่วนใหญ่ กิจกรรมทางกายทุกประเภทที่ทำให้อัตราการเต้นของหัวใจเพิ่มขึ้นล้วนเป็นประโยชน์","เป้าหมายหลักคือการเพิ่มการไหลเวียนของเลือดไปยังสมอง","สมองของคุณสามารถได้รับประโยชน์จากการออกกำลังกายเพียงสัปดาห์ละ 2–3 ชั่วโมง"];
+const rc=[{q:"1. What is the main idea of this reading?",opts:["a. How to exercise","b. How exercise helps the brain","c. How to get good scores on a test","d. How the brain can change"],ans:"b. How exercise helps the brain",th:"ใจความสำคัญของบทอ่านนี้คืออะไร? — การออกกำลังกายช่วยสมองได้อย่างไร"},{q:"2. According to the reading, what is the connection between exercise and brain development?",opts:["a. Exercise makes us less intelligent.","b. The brain needs special mental exercise.","c. The more exercise, the bigger the brain.","d. Physical exercise helps us think better."],ans:"d. Physical exercise helps us think better.",th:"จากบทอ่าน การออกกำลังกายกับการพัฒนาของสมองมีความสัมพันธ์กันอย่างไร? — การออกกำลังกายช่วยให้เราคิดได้ดีขึ้น"},{q:"3. The minimum amount of exercise required to gain any benefit is _____.",opts:["a. Three hours per week","b. Forty hours per week","c. Three hours per day","d. Forty hours per month"],ans:"a. Three hours per week",th:"ปริมาณการออกกำลังกายขั้นต่ำที่จำเป็นเพื่อให้ได้รับประโยชน์คือ 3 ชั่วโมงต่อสัปดาห์"},{q:"4. Why is yoga recommended for seniors?",opts:["a. It is easy on joints.","b. It does not increase the heart rate.","c. It can be done in groups.","d. It includes learning new motions."],ans:"d. It includes learning new motions.",th:"ทำไมจึงแนะนำโยคะสำหรับผู้สูงอายุ? — เพราะมีการเรียนรู้การเคลื่อนไหวใหม่ ๆ"},{q:"5. What type of patient does a pediatrician probably treat?",opts:["a. Poor people","b. Children","c. Animals","d. Old people"],ans:"b. Children",th:"กุมารแพทย์น่าจะรักษาผู้ป่วยประเภทใด? — เด็ก"}];
+const idioms=[["hit the books","to study hard","ตั้งใจอ่านหนังสือ / อ่านหนังสืออย่างหนัก","I have a big test tomorrow. I need to hit the books tonight."],["be traced back to","to be connected to; to be as a result of; originated from","มีต้นเหตุมาจาก / สืบย้อนกลับไปถึง","Your back problem can be traced back to that car accident you were in last year."],["beef up","to strengthen; to improve","เสริมให้แข็งแรงขึ้น / ปรับปรุงให้ดีขึ้น","I added more memory and a faster hard drive to beef up my computer."]];
+const idiomExercises=[["1. Your grades are too low! You had better ________!","hit the books","คะแนนของคุณต่ำเกินไป! คุณควรตั้งใจอ่านหนังสือให้หนักขึ้น"],["2. All that regular exercise really ________ his body.","beefed up","การออกกำลังกายอย่างสม่ำเสมอทั้งหมดนั้นช่วยเสริมร่างกายของเขาให้แข็งแรงขึ้นจริง ๆ"],["3. His excellence in school can ________ his love of reading.","be traced back to","ความเป็นเลิศของเขาในโรงเรียนสามารถสืบย้อนกลับไปถึงความรักในการอ่านของเขา"]];
+const summaryItems=[["1","developed","More fully developed blood vessels","หลอดเลือดพัฒนาได้อย่างสมบูรณ์มากขึ้น"],["2","Brain","Brain development","การพัฒนาของสมอง"],["3","Concentrate","Concentrate better","มีสมาธิได้ดีขึ้น"],["4","Babies","Babies","ทารก"],["5","physical","Movement + physical activities","การเคลื่อนไหว + กิจกรรมทางกาย"],["6","three","Exercise for three hours","ออกกำลังกายเป็นเวลา 3 ชั่วโมง"],["7","heart rate","increases heart rate","ทำให้อัตราการเต้นของหัวใจเพิ่มขึ้น"],["8","motions","Learning new motions (yoga, tai-chi)","เรียนรู้การเคลื่อนไหวใหม่ ๆ เช่น โยคะและไทชิ"],["9","short-term","40 percent increase in short-term memory","ความจำระยะสั้นเพิ่มขึ้น 40 เปอร์เซ็นต์"],["10","paths","Opens up memory paths","ช่วยเปิดเส้นทางความจำในสมอง"]];
+function initNav(){const nav=document.getElementById('nav');pages.forEach((p,i)=>{const b=document.createElement('button');b.className='navbtn'+(i===0?' active':'');b.textContent=`${i+1}. ${p}`;b.onclick=()=>showPage(i+1,b);nav.appendChild(b)})}function showPage(n,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('p'+n).classList.add('active');document.querySelectorAll('.navbtn').forEach(x=>x.classList.remove('active'));btn.classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+
+const emojiMap = {
+"prepare":"📝","hit the books":"📚","researcher":"🔬","apparent":"👀","connection":"🔗",
+"brain development":"🧠","blood vessel":"🩸","fully developed":"🌱","claim":"💬","concentrate":"🎯",
+"literally":"✅","physical":"💪","effect":"⚡","require":"📌","movement":"🏃",
+"physical activity":"🏋️","physically active":"🤸","pediatrician":"👶🩺","importance":"⭐",
+"learning disability":"🧩","be traced back to":"🔙","lack":"➖","stimulate":"✨","sense":"👁️👂",
+"establish":"🏗️","associate":"🔗","benefit":"🎁","beef up":"💪⬆️","senior":"👵",
+"range":"↔️","short-term memory":"🧠⏱️","increase":"📈","heart rate":"❤️","infant":"👶",
+"involve":"🧩","complexity":"🌀","motion":"🏃‍♂️","tai-chi":"☯️","memory path":"🧠🛤️","flow":"🌊"
+};
+function getEmoji(word){return emojiMap[word] || "💡";}
+
+function buildVocab(){document.getElementById('vocabTable').innerHTML='<tr><th>#</th><th>English</th><th>Part of Speech</th><th>คำอ่าน</th><th>คำแปล</th></tr>'+vocab.map((v,i)=>`<tr><td>${i+1}</td><td><b>${v[0]}</b></td><td>${v[1]}</td><td>${v[2]}</td><td>${v[3]}</td></tr>`).join('')}function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+let vocabQuizQuestions=[],vocabQuizIndex=0,vocabQuizScore=0,vocabQuizLocked=false;
+function startVocabQuiz(){
+  vocabQuizQuestions=shuffle(vocab).slice(0,10);
+  vocabQuizIndex=0;vocabQuizScore=0;vocabQuizLocked=false;
+  renderVocabQuestion();
+}
+function renderVocabQuestion(){
+  const box=document.getElementById('quizBox');
+  document.getElementById('quizScore').textContent='คะแนน: '+vocabQuizScore;
+  document.getElementById('quizCount').textContent=`ข้อ: ${Math.min(vocabQuizIndex+1,10)}/10`;
+  if(vocabQuizIndex>=vocabQuizQuestions.length){
+    box.innerHTML=`<div class="quiz-hint">🏆</div><h2>ทำครบแล้ว!</h2><div class="quiz-meaning">คะแนน ${vocabQuizScore}/10</div><p class="note">กด “เริ่มชุดใหม่” เพื่อสุ่มคำศัพท์อีกครั้ง</p>`;
+    document.getElementById('quizCount').textContent='ครบ 10 ข้อ';
+    return;
+  }
+  const v=vocabQuizQuestions[vocabQuizIndex];
+  const wrong=shuffle(vocab.filter(x=>x[0]!==v[0])).slice(0,3).map(x=>x[0]);
+  const options=shuffle([v[0],...wrong]);
+  vocabQuizLocked=false;
+  box.innerHTML=`
+    <div class="quiz-progress">คำที่ ${vocabQuizIndex+1} จาก 10</div>
+    <div class="quiz-hint" title="คำใบ้">${getEmoji(v[0])}</div>
+    <div class="quiz-meaning">คำใดมีความหมายว่า “${v[3]}”</div>
+    <div id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <button class="btn quiz-next" id="quizNext" onclick="nextVocabQuestion()">ข้อต่อไป →</button>`;
+  const optBox=document.getElementById('quizOptions');
+  options.forEach(o=>{
+    const bt=document.createElement('button');
+    bt.className='option'; bt.textContent=o;
+    bt.onclick=()=>answerVocabQuiz(bt,o,v[0]);
+    optBox.appendChild(bt);
+  });
+}
+function answerVocabQuiz(btn,selected,correct){
+  if(vocabQuizLocked)return;
+  vocabQuizLocked=true;
+  const buttons=[...document.querySelectorAll('#quizOptions .option')];
+  buttons.forEach(x=>x.disabled=true);
+  const feedback=document.getElementById('quizFeedback');
+  if(selected===correct){
+    vocabQuizScore++; btn.classList.add('correct');
+    feedback.textContent='✅ ถูกต้อง! +1 คะแนน';
+  }else{
+    btn.classList.add('wrong');
+    const right=buttons.find(x=>x.textContent===correct);
+    if(right)right.classList.add('correct');
+    feedback.textContent=`❌ ยังไม่ถูก คำตอบคือ ${correct}`;
+  }
+  document.getElementById('quizScore').textContent='คะแนน: '+vocabQuizScore;
+  document.getElementById('quizNext').style.display='inline-block';
+}
+function nextVocabQuestion(){vocabQuizIndex++;renderVocabQuestion();}
+function buildQuiz(){startVocabQuiz();}
+let memFirst=null,lock=false,moves=0,matched=0;function newMemoryGame(){memFirst=null;lock=false;moves=0;matched=0;document.getElementById('moves').textContent='Moves: 0';document.getElementById('matches').textContent='Matches: 0/8';const pairs=shuffle(vocab).slice(0,8);const cards=shuffle(pairs.flatMap((v,i)=>[{id:i,text:v[0]},{id:i,text:v[3]}]));const board=document.getElementById('memoryBoard');board.innerHTML='';cards.forEach(c=>{const el=document.createElement('div');el.className='mem-card';el.textContent='?';el.dataset.id=c.id;el.dataset.text=c.text;el.onclick=()=>flipMem(el);board.appendChild(el)})}function flipMem(el){if(lock||el.classList.contains('matched')||el.classList.contains('open'))return;el.classList.add('open');el.textContent=el.dataset.text;if(!memFirst){memFirst=el;return}moves++;document.getElementById('moves').textContent='Moves: '+moves;if(memFirst.dataset.id===el.dataset.id){memFirst.classList.add('matched');el.classList.add('matched');memFirst=null;matched++;document.getElementById('matches').textContent=`Matches: ${matched}/8`}else{lock=true;const a=memFirst;memFirst=null;setTimeout(()=>{a.classList.remove('open');el.classList.remove('open');a.textContent='?';el.textContent='?';lock=false},700)}}
+const preview=[["1. She is literally the best student in school.","c"],["2. I hate sports, but I still have to take a physical education class in school.","b"],["3. Your short-term memory can get worse with age.","f"],["4. Motion of our bodies can improve how well we think.","e"],["5. Some researchers associate exercise with brain development.","a"],["6. Exercise causes blood vessels to open up so blood flows more easily.","d"]];
+const previewThai = [
+"เธอเป็นนักเรียนที่ดีที่สุดในโรงเรียนอย่างแท้จริง",
+"ฉันไม่ชอบกีฬา แต่ฉันยังต้องเรียนวิชาพลศึกษาในโรงเรียน",
+"ความจำระยะสั้นของคุณอาจแย่ลงเมื่ออายุมากขึ้น",
+"การเคลื่อนไหวของร่างกายสามารถช่วยให้เราคิดได้ดีขึ้น",
+"นักวิจัยบางคนเชื่อมโยงการออกกำลังกายเข้ากับการพัฒนาของสมอง",
+"การออกกำลังกายทำให้หลอดเลือดขยายตัว เพื่อให้เลือดไหลเวียนได้สะดวกยิ่งขึ้น"
+];
+
+
+const previewTargets = ["literally","physical","short-term","Motion","associate","open up"];
+const previewChoiceText = {
+  a:"connect; link",
+  b:"related to the body and exercise",
+  c:"actually; in fact",
+  d:"become wider or more accessible",
+  e:"movement",
+  f:"recent past; a time not long ago"
+};
+
+const rcThaiFull = [
+  {
+    q:"1. ใจความสำคัญของบทอ่านนี้คืออะไร?",
+    opts:["a. วิธีการออกกำลังกาย","b. การออกกำลังกายช่วยสมองได้อย่างไร","c. วิธีทำคะแนนสอบให้ดี","d. สมองสามารถเปลี่ยนแปลงได้อย่างไร"]
+  },
+  {
+    q:"2. จากบทอ่าน การออกกำลังกายกับการพัฒนาของสมองมีความสัมพันธ์กันอย่างไร?",
+    opts:["a. การออกกำลังกายทำให้เราฉลาดน้อยลง","b. สมองต้องการการฝึกทางความคิดแบบพิเศษ","c. ยิ่งออกกำลังกายมาก สมองก็ยิ่งมีขนาดใหญ่ขึ้น","d. การออกกำลังกายช่วยให้เราคิดได้ดีขึ้น"]
+  },
+  {
+    q:"3. ปริมาณการออกกำลังกายขั้นต่ำที่จำเป็นเพื่อให้ได้รับประโยชน์คือ _____.",
+    opts:["a. สามชั่วโมงต่อสัปดาห์","b. สี่สิบชั่วโมงต่อสัปดาห์","c. สามชั่วโมงต่อวัน","d. สี่สิบชั่วโมงต่อเดือน"]
+  },
+  {
+    q:"4. ทำไมจึงแนะนำโยคะสำหรับผู้สูงอายุ?",
+    opts:["a. ไม่ทำให้ข้อต่อต้องรับภาระหนัก","b. ไม่ทำให้อัตราการเต้นของหัวใจเพิ่มขึ้น","c. สามารถทำเป็นกลุ่มได้","d. มีการเรียนรู้การเคลื่อนไหวใหม่ ๆ"]
+  },
+  {
+    q:"5. กุมารแพทย์น่าจะรักษาผู้ป่วยประเภทใด?",
+    opts:["a. คนยากจน","b. เด็ก","c. สัตว์","d. ผู้สูงอายุ"]
+  }
+];
+
+const idiomExampleThai = [
+  "พรุ่งนี้ฉันมีสอบครั้งใหญ่ คืนนี้ฉันต้องตั้งใจอ่านหนังสืออย่างหนัก",
+  "ปัญหาหลังของคุณอาจมีต้นเหตุมาจากอุบัติเหตุทางรถยนต์ที่คุณประสบเมื่อปีที่แล้ว",
+  "ฉันเพิ่มหน่วยความจำและฮาร์ดไดรฟ์ที่เร็วขึ้นเพื่อเพิ่มประสิทธิภาพคอมพิวเตอร์ของฉัน"
+];
+
+function buildPreview(){
+  document.getElementById('previewBox').innerHTML=preview.map((x,i)=>{
+    const group=`preview-${i}`;
+    const display=underlineTarget(x[0],previewTargets[i]);
+    return `
+      <div class="preview-item">
+        <b>${display}</b>
+        <div class="action-row">
+          <button class="mini-btn translation-btn" onclick="toggleSeparateReveal('preview-th-${i}','${group}',event)">🌐 แสดงคำแปล</button>
+          <button class="mini-btn answer-btn" onclick="toggleSeparateReveal('preview-ans-${i}','${group}',event)">✅ แสดงคำตอบ</button>
+        </div>
+        <div id="preview-th-${i}" class="separate-reveal translation-panel" data-group="${group}">
+          <b>คำแปล:</b> ${previewThai[i]}
+        </div>
+        <div id="preview-ans-${i}" class="separate-reveal answer-panel" data-group="${group}">
+          <b>Answer:</b> ${x[1]}. ${previewChoiceText[x[1]]}
+        </div>
+      </div>`;
+  }).join('');
+}
+function buildReading(){document.getElementById('readingPlain').innerHTML=reading.map(s=>`<div class="sentence">${s}</div>`).join('');document.getElementById('readingTranslated').innerHTML=reading.map((s,i)=>`<div class="sentence"><b>${i+1}. ${s}</b><div class="thai">${thaiReading[i]}</div></div>`).join('')}
+function escapeReg(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}function clickableText(text){let out=text;[...vocab].sort((a,b)=>b[0].length-a[0].length).forEach(v=>{const re=new RegExp(`\\b${escapeReg(v[0])}\\b`,'gi');out=out.replace(re,m=>`<span class="word" data-meaning="${v[3]}">${m}</span>`)});return out}function buildClickable(){document.getElementById('readingClickable').innerHTML=reading.map(s=>`<div class="sentence">${clickableText(s)}</div>`).join('');document.querySelectorAll('.word').forEach(w=>w.addEventListener('click',e=>{e.stopPropagation();showPop(w,w.dataset.meaning)}))}function showPop(el,text){document.querySelectorAll('.pop').forEach(x=>x.remove());const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='pop';p.textContent=text;p.style.left=(r.left+window.scrollX)+'px';p.style.top=(r.bottom+window.scrollY+6)+'px';document.body.appendChild(p)}
+
+function toggleSeparateReveal(id, group, ev){
+  if(ev) ev.stopPropagation();
+  document.querySelectorAll('.separate-reveal').forEach(el=>{
+    if(el.dataset.group !== group) el.classList.remove('show');
+  });
+  const target=document.getElementById(id);
+  if(target) target.classList.toggle('show');
+}
+function hideAllSeparateReveals(){
+  document.querySelectorAll('.separate-reveal').forEach(el=>el.classList.remove('show'));
+}
+function underlineTarget(sentence,target){
+  const esc=target.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return sentence.replace(new RegExp(esc,'i'),m=>`<span class="target-word">${m}</span>`);
+}
+
+function toggleReveal(el){document.querySelectorAll('.reveal').forEach(x=>{if(x!==el.querySelector('.reveal'))x.classList.remove('show')});el.querySelector('.reveal').classList.toggle('show')}
+function buildRC(){
+  document.getElementById('rcBox').innerHTML=rc.map((x,i)=>{
+    const group=`rc-${i}`;
+    return `
+      <div class="qa">
+        <b>${x.q}</b>
+        <div class="rc-choices">${x.opts.map(o=>`<div>${o}</div>`).join('')}</div>
+        <div class="action-row">
+          <button class="mini-btn translation-btn" onclick="toggleSeparateReveal('rc-th-${i}','${group}',event)">🌐 แสดงคำแปล</button>
+          <button class="mini-btn answer-btn" onclick="toggleSeparateReveal('rc-ans-${i}','${group}',event)">✅ แสดงคำตอบ</button>
+        </div>
+        <div id="rc-th-${i}" class="separate-reveal translation-panel" data-group="${group}">
+          <b>${rcThaiFull[i].q}</b>
+          <div style="margin-top:6px">${rcThaiFull[i].opts.map(o=>`<div>${o}</div>`).join('')}</div>
+        </div>
+        <div id="rc-ans-${i}" class="separate-reveal answer-panel" data-group="${group}">
+          <b>Answer:</b> ${x.ans}
+        </div>
+      </div>`;
+  }).join('');
+}
+function buildIdioms(){
+  let html='<h2>Find these idioms in the reading.</h2>';
+  html+=idioms.map((x,i)=>{
+    const group=`idiom-${i}`;
+    return `
+      <div class="idiom">
+        <b>${x[0]}</b>
+        <div class="idiom-example">${x[3]}</div>
+        <div class="action-row">
+          <button class="mini-btn translation-btn" onclick="toggleSeparateReveal('idiom-th-${i}','${group}',event)">🌐 แสดงคำแปล</button>
+          <button class="mini-btn answer-btn" onclick="toggleSeparateReveal('idiom-ans-${i}','${group}',event)">✅ แสดงคำตอบ</button>
+        </div>
+        <div id="idiom-th-${i}" class="separate-reveal translation-panel" data-group="${group}">
+          <b>คำแปลสำนวน:</b> ${x[2]}<br>
+          <b>คำแปลตัวอย่าง:</b> ${idiomExampleThai[i]}
+        </div>
+        <div id="idiom-ans-${i}" class="separate-reveal answer-panel" data-group="${group}">
+          <b>Meaning:</b> ${x[1]}
+        </div>
+      </div>`;
+  }).join('');
+
+  html+='<h2 style="margin-top:24px">Fill in the blank</h2>';
+  html+=idiomExercises.map((x,i)=>{
+    const group=`idiom-ex-${i}`;
+    return `
+      <div class="qa">
+        <b>${x[0]}</b>
+        <div class="action-row">
+          <button class="mini-btn translation-btn" onclick="toggleSeparateReveal('idiom-ex-th-${i}','${group}',event)">🌐 แสดงคำแปล</button>
+          <button class="mini-btn answer-btn" onclick="toggleSeparateReveal('idiom-ex-ans-${i}','${group}',event)">✅ แสดงคำตอบ</button>
+        </div>
+        <div id="idiom-ex-th-${i}" class="separate-reveal translation-panel" data-group="${group}">
+          <b>คำแปล:</b> ${x[2]}
+        </div>
+        <div id="idiom-ex-ans-${i}" class="separate-reveal answer-panel" data-group="${group}">
+          <b>Answer:</b> ${x[1]}
+        </div>
+      </div>`;
+  }).join('');
+  document.getElementById('idiomBox').innerHTML=html;
+}
+function buildSummary(){
+  let html=`
+    <div class="summary-grid">
+      <div class="sumcell sumhead">Who?</div><div class="sumcell sumhead">What?</div><div class="sumcell sumhead">Result?</div>
+      <div class="sumcell"><b>Everyone</b></div>
+      <div class="sumcell">Exercise<br>More fully <b>1 ______</b> blood vessels</div>
+      <div class="sumcell"><b>2 ______</b> development<br><b>3 ______</b> better</div>
+      <div class="sumcell"><b>4 ______</b></div>
+      <div class="sumcell">Movement + <b>5 ______</b> activities</div>
+      <div class="sumcell">Better brain development</div>
+      <div class="sumcell"><b>Older people</b></div>
+      <div class="sumcell">Exercise for <b>6 ______</b> hours that increases <b>7 ______</b><br>Learning new <b>8 ______</b> (yoga, tai-chi)</div>
+      <div class="sumcell">40 percent increase in <b>9 ______</b> memory<br>Opens up memory <b>10 ______</b></div>
+    </div>
+    <h2 style="margin-top:24px">ตรวจคำตอบทีละข้อ</h2>`;
+
+  html+=summaryItems.map((x,i)=>{
+    const group=`summary-${i}`;
+    return `
+      <div class="qa">
+        <b>ข้อ ${x[0]}</b>
+        <div class="action-row">
+          <button class="mini-btn translation-btn" onclick="toggleSeparateReveal('sum-th-${i}','${group}',event)">🌐 แสดงคำแปล</button>
+          <button class="mini-btn answer-btn" onclick="toggleSeparateReveal('sum-ans-${i}','${group}',event)">✅ แสดงคำตอบ</button>
+        </div>
+        <div id="sum-th-${i}" class="separate-reveal translation-panel" data-group="${group}">
+          <b>คำแปล:</b> ${x[3]}
+        </div>
+        <div id="sum-ans-${i}" class="separate-reveal answer-panel" data-group="${group}">
+          <b>Answer:</b> ${x[1]}<br>
+          <b>Completed phrase:</b> ${x[2]}
+        </div>
+      </div>`;
+  }).join('');
+  document.getElementById('summaryBox').innerHTML=html;
+}
+document.addEventListener('click',()=>{document.querySelectorAll('.reveal').forEach(x=>x.classList.remove('show'));hideAllSeparateReveals();document.querySelectorAll('.pop').forEach(x=>x.remove())});initNav();buildVocab();buildQuiz();newMemoryGame();buildPreview();buildReading();buildClickable();buildRC();buildIdioms();buildSummary();
+</script></body></html>
